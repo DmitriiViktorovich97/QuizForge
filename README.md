@@ -1,5 +1,48 @@
 # QuizForge
 
-Adaptive quiz creation and learning platform built with Laravel.
+Адаптивная платформа для создания и прохождения тематических викторин. Система анализирует ответы и меняет сложность следующих занятий без платных AI API.
 
-> Initial repository bootstrap. Application development takes place on feature branches; `main` remains the integration branch.
+## Стек
+
+- PHP 8.2+
+- Laravel 12
+- Blade + Bootstrap 5
+- SQLite
+
+## Запуск (Windows PowerShell)
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+New-Item database/database.sqlite -ItemType File
+php artisan migrate
+php artisan serve
+```
+
+Откройте http://127.0.0.1:8000.
+
+## Адаптация
+
+Начальная сложность — 2 из 3. Состояние хранится в таблице `adaptation_profiles`.
+
+- 3 правильных ответа подряд повышают сложность на один уровень.
+- 2 ошибки подряд понижают сложность на один уровень.
+- Уровень ограничен диапазоном 1–3.
+- Изменения сохраняются в `change_log`: время, причина, старое и новое значения.
+- «Сбросить адаптацию» возвращает уровень к 2 и очищает серии ответов и журнал.
+
+Вопросы прототипа находятся в `app/Support/QuestionBank.php`. При старте викторины выбираются вопросы, ближайшие к текущей сложности. Ответы и результаты попыток сохраняются в SQLite.
+
+## Проверка
+
+```bash
+php artisan test
+```
+
+## Ограничения
+
+- В первой версии нет регистрации: профиль адаптации общий для локального экземпляра.
+- Банк вопросов демонстрационный и редактируется в коде.
+- Вопросы выбираются из подготовленного банка, без внешнего AI-сервиса.
+- Следующие этапы: авторизация, пользовательский банк вопросов и автоматические тесты.
