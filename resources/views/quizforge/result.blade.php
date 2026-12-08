@@ -1,0 +1,6 @@
+@extends('layouts.app')
+@section('title','Результат')
+@section('content')
+<div class="mx-auto" style="max-width:760px"><div class="text-center py-4"><div class="eyebrow mb-2">ВИКТОРИНА ЗАВЕРШЕНА</div><h1 class="fw-bold mb-2">Отличная работа!</h1><p class="muted">Каждая попытка помогает системе точнее подобрать твой уровень.</p><div class="panel d-inline-block px-5 py-4 my-3"><div class="stat" style="font-size:48px">{{ $quiz->score }}<span class="muted" style="font-size:24px">/{{ count($questions) }}</span></div><div class="stat-label">ПРАВИЛЬНЫХ ОТВЕТОВ</div></div><div><a href="{{ route('home') }}" class="btn btn-primary">Новая викторина →</a></div></div>
+<div class="panel p-4"><h2 class="h5 fw-bold mb-3">Разбор ответов</h2>@foreach($questions as $i=>$question)<div class="py-3 border-top"><div class="d-flex gap-2"><span>{{ $answers[$i]['correct'] ? '✓' : '×' }}</span><div class="fw-semibold">{{ $question['question'] }}</div></div><p class="muted small mt-2 mb-1">{{ $question['explanation'] }}</p></div>@endforeach</div></div>
+@endsection
