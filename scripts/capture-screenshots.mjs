@@ -24,7 +24,7 @@ try {
         await answerForm.locator('input[name="option"]').first().check();
         await Promise.all([
             page.waitForNavigation({ waitUntil: 'networkidle' }),
-            answerForm.locator('button[type="submit"]').click(),
+            answerForm.locator('button').click(),
         ]);
     }
 
