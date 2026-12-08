@@ -114,7 +114,7 @@ class QuizFlowTest extends TestCase
             'difficulty' => 3,
             'correct_streak' => 2,
             'wrong_streak' => 0,
-            'topic_weights' => json_encode(new \\stdClass()),
+            'topic_weights' => json_encode(new \stdClass()),
             'change_log' => json_encode([]),
             'created_at' => now(),
             'updated_at' => now(),
