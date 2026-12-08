@@ -81,6 +81,64 @@ class QuizFlowTest extends TestCase
         $this->assertSame('Две ошибки подряд', $log[array_key_last($log)]['reason']);
     }
 
+    public function test_completed_quiz_result_shows_selected_and_correct_answers(): void
+    {
+        $this->post('/quizzes', [
+            'topic' => 'technology',
+            'question_count' => 3,
+        ]);
+
+        $quiz = DB::table('quiz_attempts')->latest('id')->first();
+        $questions = json_decode($quiz->questions, true);
+
+        foreach ($questions as $index => $question) {
+            $this->post("/quizzes/{$quiz->id}/answer", [
+                'option' => $question['correct'],
+            ])->assertRedirect();
+        }
+
+        $lastQuestion = $questions[2];
+
+        $this->get("/quizzes/{$quiz->id}")
+            ->assertOk()
+            ->assertSee('Разбор ответов')
+            ->assertSee('Твой ответ:')
+            ->assertSee('Правильный ответ:')
+            ->assertSee($lastQuestion['options'][$lastQuestion['correct']]);
+    }
+
+    public function test_streak_counters_reset_when_difficulty_is_already_at_its_limit(): void
+    {
+        DB::table('adaptation_profiles')->insert([
+            'id' => 1,
+            'difficulty' => 3,
+            'correct_streak' => 2,
+            'wrong_streak' => 0,
+            'topic_weights' => json_encode(new \\stdClass()),
+            'change_log' => json_encode([]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->post('/quizzes', [
+            'topic' => 'technology',
+            'question_count' => 3,
+        ]);
+
+        $quiz = DB::table('quiz_attempts')->latest('id')->first();
+        $question = json_decode($quiz->questions, true)[0];
+
+        $this->post("/quizzes/{$quiz->id}/answer", [
+            'option' => $question['correct'],
+        ])->assertRedirect();
+
+        $profile = DB::table('adaptation_profiles')->where('id', 1)->first();
+
+        $this->assertSame(3, (int) $profile->difficulty);
+        $this->assertSame(0, (int) $profile->correct_streak);
+        $this->assertSame([], json_decode($profile->change_log, true));
+    }
+
     public function test_adaptation_profile_can_be_reset(): void
     {
         $this->post('/adaptation/reset')->assertRedirect('/');
