@@ -13,7 +13,7 @@ try {
     await page.goto(baseURL, { waitUntil: 'networkidle' });
     await page.screenshot({ path: `${output}/01-dashboard.png`, fullPage: true });
 
-    const startForm = page.locator('form[action="/quizzes"]').first();
+    const startForm = page.locator('form').filter({ has: page.locator('input[name="topic"]') }).first();
     await startForm.locator('button').click();
     await page.waitForFunction(() => window.location.pathname.startsWith('/quizzes/'));
     await page.waitForLoadState('networkidle');
