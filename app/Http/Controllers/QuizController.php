@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Support\QuestionBank;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use App\\Support\\QuestionBank;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\View\\View;
 
 class QuizController extends Controller
 {
@@ -27,9 +27,14 @@ class QuizController extends Controller
         $data = $request->validate([
             'topic' => ['required', 'in:history,science,technology,culture'],
             'question_count' => ['required', 'integer', 'min:3', 'max:6'],
+            'difficulty' => ['nullable', 'in:auto,1,2,3'],
         ]);
 
-        $difficulty = (int) $this->profile()->difficulty;
+        $profile = $this->profile();
+        $difficulty = ($data['difficulty'] ?? 'auto') === 'auto'
+            ? (int) $profile->difficulty
+            : (int) $data['difficulty'];
+
         $questions = QuestionBank::questions($data['topic']);
         usort($questions, fn ($a, $b) => abs($a['level'] - $difficulty) <=> abs($b['level'] - $difficulty));
         $questions = array_slice($questions, 0, (int) $data['question_count']);
@@ -82,15 +87,11 @@ class QuizController extends Controller
             if ($difficulty < 3) {
                 $log[] = ['at' => now()->toDateTimeString(), 'reason' => 'Три правильных ответа подряд', 'from' => $difficulty, 'to' => ++$difficulty];
             }
-
-            // Reset the streak even when the maximum difficulty is reached.
             $correctStreak = 0;
         } elseif ($wrongStreak >= 2) {
             if ($difficulty > 1) {
                 $log[] = ['at' => now()->toDateTimeString(), 'reason' => 'Две ошибки подряд', 'from' => $difficulty, 'to' => --$difficulty];
             }
-
-            // Reset the streak even when the minimum difficulty is reached.
             $wrongStreak = 0;
         }
 
@@ -119,7 +120,7 @@ class QuizController extends Controller
         $profile = $this->profile();
         DB::table('adaptation_profiles')->where('id', $profile->id)->update([
             'difficulty' => 2, 'correct_streak' => 0, 'wrong_streak' => 0,
-            'topic_weights' => json_encode(new \stdClass()), 'change_log' => json_encode([]), 'updated_at' => now(),
+            'topic_weights' => json_encode(new \\stdClass()), 'change_log' => json_encode([]), 'updated_at' => now(),
         ]);
 
         return redirect()->route('home')->with('status', 'Параметры адаптации сброшены.');
@@ -129,7 +130,7 @@ class QuizController extends Controller
     {
         DB::table('adaptation_profiles')->insertOrIgnore([
             'id' => 1, 'difficulty' => 2, 'correct_streak' => 0, 'wrong_streak' => 0,
-            'topic_weights' => json_encode(new \stdClass()), 'change_log' => json_encode([]),
+            'topic_weights' => json_encode(new \\stdClass()), 'change_log' => json_encode([]),
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
