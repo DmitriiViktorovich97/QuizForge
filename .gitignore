@@ -1,0 +1,14 @@
+/vendor
+/node_modules
+/public/build
+/public/hot
+/storage/*.key
+.env
+.env.backup
+.phpunit.result.cache
+/.phpunit.cache
+/.idea
+/.vscode
+.DS_Store
+Thumbs.db
+/database/*.sqlite
