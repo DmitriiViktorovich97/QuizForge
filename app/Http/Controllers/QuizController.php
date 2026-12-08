@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Support\\QuestionBank;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\View\\View;
+use App\Support\QuestionBank;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class QuizController extends Controller
 {
@@ -120,7 +120,7 @@ class QuizController extends Controller
         $profile = $this->profile();
         DB::table('adaptation_profiles')->where('id', $profile->id)->update([
             'difficulty' => 2, 'correct_streak' => 0, 'wrong_streak' => 0,
-            'topic_weights' => json_encode(new \\stdClass()), 'change_log' => json_encode([]), 'updated_at' => now(),
+            'topic_weights' => json_encode(new \stdClass()), 'change_log' => json_encode([]), 'updated_at' => now(),
         ]);
 
         return redirect()->route('home')->with('status', 'Параметры адаптации сброшены.');
@@ -130,7 +130,7 @@ class QuizController extends Controller
     {
         DB::table('adaptation_profiles')->insertOrIgnore([
             'id' => 1, 'difficulty' => 2, 'correct_streak' => 0, 'wrong_streak' => 0,
-            'topic_weights' => json_encode(new \\stdClass()), 'change_log' => json_encode([]),
+            'topic_weights' => json_encode(new \stdClass()), 'change_log' => json_encode([]),
             'created_at' => now(), 'updated_at' => now(),
         ]);
 
