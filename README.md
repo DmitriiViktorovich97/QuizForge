@@ -21,7 +21,7 @@
 
 ## Запуск в Linux / WSL
 
-Нужны PHP с расширениями PDO SQLite, Mbstring, OpenSSL, Tokenizer, XML и Composer.
+Нужны PHP 8.2+ с расширениями PDO SQLite, Mbstring, OpenSSL, Tokenizer, XML и Composer. Для PHP 8.6 проект автоматически применяет совместимые исправления Laravel 12 перед генерацией автозагрузчика.
 
 Из корня проекта:
 
@@ -35,6 +35,10 @@ php artisan serve
 ```
 
 Откройте http://127.0.0.1:8000.
+
+## Совместимость с PHP 8.6
+
+Некоторые обработчики сессий и контейнер Laravel 12 требуют небольших исправлений для PHP 8.6. Они находятся в `scripts/apply-php86-compatibility.php` и автоматически применяются к `vendor/laravel/framework` через событие Composer `pre-autoload-dump`. Скрипт идемпотентен: повторный `composer install` не дублирует изменения. Ручное редактирование `vendor` не требуется.
 
 ## Проверка
 
