@@ -106,6 +106,110 @@ PHP;
     return $contents;
 });
 
+
+$additionalSessionHandlers = [
+    'ArraySessionHandler.php' => <<<'PHP'
+    /**
+     * Generate a new session ID.
+     */
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+
+    /**
+     * Validate the given session ID.
+     */
+    public function validateId(string $id): bool
+    {
+        if (! isset($this->storage[$id])) {
+            return false;
+        }
+
+        return isset($this->storage[$id]['time'])
+            && $this->storage[$id]['time'] >= $this->calculateExpiration($this->minutes * 60);
+    }
+
+PHP,
+    'NullSessionHandler.php' => <<<'PHP'
+    /**
+     * Generate a new session ID.
+     */
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+
+    /**
+     * Validate the given session ID.
+     */
+    public function validateId(string $id): bool
+    {
+        return preg_match('/^[a-zA-Z0-9,-]+$/D', $id) === 1;
+    }
+
+PHP,
+    'CacheBasedSessionHandler.php' => <<<'PHP'
+    /**
+     * Generate a new session ID.
+     */
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+
+    /**
+     * Validate the given session ID.
+     */
+    public function validateId(string $id): bool
+    {
+        return $this->cache->has($id);
+    }
+
+PHP,
+    'DatabaseSessionHandler.php' => <<<'PHP'
+    /**
+     * Generate a new session ID.
+     */
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(32));
+    }
+
+    /**
+     * Validate the given session ID.
+     */
+    public function validateId(string $id): bool
+    {
+        return $this->getQuery()
+            ->where('id', $id)
+            ->where('last_activity', '>=', $this->currentTime() - ($this->minutes * 60))
+            ->exists();
+    }
+
+PHP,
+];
+
+foreach ($additionalSessionHandlers as $file => $methods) {
+    patchFile($frameworkPath.'/Session/'.$file, function (string $contents) use ($methods, $file): string {
+        if (str_contains($contents, 'function create_sid(') && str_contains($contents, 'function validateId(')) {
+            return $contents;
+        }
+
+        if (! str_contains($contents, '    public function open(')) {
+            throw new RuntimeException("Unexpected {$file} structure; refusing to patch.");
+        }
+
+        $contents = str_replace('    public function open(', $methods.'    public function open(', $contents, $count);
+
+        if ($count !== 1) {
+            throw new RuntimeException("Expected exactly one insertion point in {$file}.");
+        }
+
+        return $contents;
+    });
+}
+
 patchFile($frameworkPath.'/Container/Container.php', function (string $contents): string {
     if (str_contains($contents, 'spl_object_hash(')) {
         return str_replace('spl_object_hash(', 'spl_object_id(', $contents);
