@@ -1,6 +1,8 @@
 name: Capture screenshots
 
 on:
+  push:
+    branches: ["feature/quizforge-foundation"]
   workflow_dispatch:
 
 jobs:
