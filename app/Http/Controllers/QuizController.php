@@ -78,11 +78,19 @@ class QuizController extends Controller
         $wrongStreak = $correct ? 0 : (int) $profile->wrong_streak + 1;
         $difficulty = (int) $profile->difficulty;
         $log = json_decode($profile->change_log, true) ?: [];
-        if ($correctStreak >= 3 && $difficulty < 3) {
-            $log[] = ['at' => now()->toDateTimeString(), 'reason' => 'Три правильных ответа подряд', 'from' => $difficulty, 'to' => ++$difficulty];
+        if ($correctStreak >= 3) {
+            if ($difficulty < 3) {
+                $log[] = ['at' => now()->toDateTimeString(), 'reason' => 'Три правильных ответа подряд', 'from' => $difficulty, 'to' => ++$difficulty];
+            }
+
+            // Reset the streak even when the maximum difficulty is reached.
             $correctStreak = 0;
-        } elseif ($wrongStreak >= 2 && $difficulty > 1) {
-            $log[] = ['at' => now()->toDateTimeString(), 'reason' => 'Две ошибки подряд', 'from' => $difficulty, 'to' => --$difficulty];
+        } elseif ($wrongStreak >= 2) {
+            if ($difficulty > 1) {
+                $log[] = ['at' => now()->toDateTimeString(), 'reason' => 'Две ошибки подряд', 'from' => $difficulty, 'to' => --$difficulty];
+            }
+
+            // Reset the streak even when the minimum difficulty is reached.
             $wrongStreak = 0;
         }
 
