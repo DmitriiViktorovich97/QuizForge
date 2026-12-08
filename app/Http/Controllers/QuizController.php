@@ -35,8 +35,15 @@ class QuizController extends Controller
             ? (int) $profile->difficulty
             : (int) $data['difficulty'];
 
-        $questions = QuestionBank::questions($data['topic']);
-        usort($questions, fn ($a, $b) => abs($a['level'] - $difficulty) <=> abs($b['level'] - $difficulty));
+        $questions = array_values(array_filter(
+            QuestionBank::questions($data['topic']),
+            fn (array $question) => $question['level'] === $difficulty,
+        ));
+
+        if (count($questions) < (int) $data['question_count']) {
+            abort(422, 'Недостаточно вопросов выбранной сложности.');
+        }
+
         $questions = array_slice($questions, 0, (int) $data['question_count']);
 
         $id = DB::table('quiz_attempts')->insertGetId([
