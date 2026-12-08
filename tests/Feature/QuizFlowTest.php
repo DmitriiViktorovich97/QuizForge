@@ -150,4 +150,38 @@ class QuizFlowTest extends TestCase
             'wrong_streak' => 0,
         ]);
     }
+    public function test_adapted_difficulty_is_used_for_the_next_quiz(): void
+    {
+        $this->post('/quizzes', ['topic' => 'technology', 'question_count' => 6]);
+        $firstQuiz = DB::table('quiz_attempts')->latest('id')->first();
+        $firstQuestions = json_decode($firstQuiz->questions, true);
+
+        foreach (array_slice($firstQuestions, 0, 3) as $question) {
+            $this->post("/quizzes/{$firstQuiz->id}/answer", ['option' => $question['correct']]);
+        }
+
+        $this->post('/quizzes', ['topic' => 'technology', 'question_count' => 3]);
+        $nextQuiz = DB::table('quiz_attempts')->latest('id')->first();
+        $nextQuestions = json_decode($nextQuiz->questions, true);
+
+        $this->assertSame(3, (int) $nextQuiz->difficulty);
+        $this->assertSame([3, 3, 2], array_column($nextQuestions, 'level'));
+    }
+
+    public function test_user_can_choose_a_fixed_difficulty_for_one_quiz(): void
+    {
+        $this->post('/quizzes', [
+            'topic' => 'technology',
+            'question_count' => 3,
+            'difficulty' => '1',
+        ]);
+
+        $quiz = DB::table('quiz_attempts')->latest('id')->first();
+        $questions = json_decode($quiz->questions, true);
+
+        $this->assertSame(1, (int) $quiz->difficulty);
+        $this->assertSame([1, 1, 2], array_column($questions, 'level'));
+        $this->assertDatabaseHas('adaptation_profiles', ['id' => 1, 'difficulty' => 2]);
+    }
+
 }
