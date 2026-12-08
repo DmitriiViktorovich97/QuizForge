@@ -15,7 +15,7 @@ try {
 
     const startForm = page.locator('form[action="/quizzes"]').first();
     await startForm.locator('button').click();
-    await page.waitForURL(/\\/quizzes\\/\\d+/);
+    await page.waitForFunction(() => window.location.pathname.startsWith('/quizzes/'));
     await page.waitForLoadState('networkidle');
     await page.screenshot({ path: `${output}/02-question.png`, fullPage: true });
 
