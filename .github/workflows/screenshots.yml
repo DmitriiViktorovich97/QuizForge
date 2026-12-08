@@ -1,0 +1,49 @@
+name: Capture screenshots
+
+on:
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Prepare database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+      - name: Start Laravel
+        run: |
+          php artisan serve --host 127.0.0.1 --port 8000 > /tmp/quizforge-server.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000 > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/quizforge-server.log
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture main screens
+        run: node scripts/capture-screenshots.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quizforge-screenshots
+          path: artifacts/screenshots/*.png
+          if-no-files-found: error
+          retention-days: 14
