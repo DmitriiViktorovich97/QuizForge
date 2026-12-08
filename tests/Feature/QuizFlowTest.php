@@ -171,17 +171,24 @@ class QuizFlowTest extends TestCase
     public function test_each_topic_has_six_questions_for_each_difficulty(): void
     {
         foreach (['history', 'science', 'technology', 'culture'] as $topic) {
-            $this->post('/quizzes', [
-                'topic' => $topic,
-                'question_count' => 6,
-                'difficulty' => '1',
-            ]);
+            foreach ([1, 2, 3] as $difficulty) {
+                $this->post('/quizzes', [
+                    'topic' => $topic,
+                    'question_count' => 6,
+                    'difficulty' => (string) $difficulty,
+                ])->assertRedirect();
 
-            $quiz = DB::table('quiz_attempts')->latest('id')->first();
-            $questions = json_decode($quiz->questions, true);
+                $quiz = DB::table('quiz_attempts')->latest('id')->first();
+                $questions = json_decode($quiz->questions, true);
 
-            $this->assertCount(6, $questions);
-            $this->assertSame([1, 1, 1, 1, 1, 1], array_column($questions, 'level'));
+                $this->assertSame($topic, $quiz->topic);
+                $this->assertSame($difficulty, (int) $quiz->difficulty);
+                $this->assertCount(6, $questions);
+                $this->assertSame(
+                    array_fill(0, 6, $difficulty),
+                    array_column($questions, 'level'),
+                );
+            }
         }
     }
 
